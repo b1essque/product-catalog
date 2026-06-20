@@ -1,0 +1,11 @@
+.git
+.github
+.idea
+.vscode
+src
+docs
+*.md
+*.iml
+.env
+target/*
+!target/product-catalog-1.0.0.jar

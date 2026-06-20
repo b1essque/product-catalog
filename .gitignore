@@ -1,0 +1,8 @@
+.DS_Store
+target/
+*.log
+*.iml
+.idea/
+.vscode/
+.env
+docker-compose.override.yml

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Product Catalog Console</title>
+    <link rel="stylesheet" href="./assets/app.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#catalog">Skip to catalog</a>
+
+    <div class="app-shell">
+      <header class="topbar" aria-label="Primary">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">PC</span>
+          <div>
+            <p class="brand-kicker">Search index console</p>
+            <h1>Product Catalog</h1>
+          </div>
+        </div>
+
+        <nav class="topbar-actions" aria-label="Console actions">
+          <a class="ghost-link" href="./swagger-ui.html">Swagger</a>
+          <button class="ghost-button" id="themeToggle" type="button" aria-label="Toggle theme">
+            <span data-theme-label>Theme</span>
+          </button>
+          <button class="primary-button" id="openCreate" type="button">New product</button>
+        </nav>
+      </header>
+
+      <main id="catalog" tabindex="-1">
+        <section class="hero-panel" aria-labelledby="heroTitle">
+          <div class="hero-copy">
+            <p class="section-label">PostgreSQL source. Elasticsearch read model.</p>
+            <h2 id="heroTitle">Search the catalog the way buyers actually browse.</h2>
+            <p>
+              Full-text search, stock and price filters, facets, and outbox-backed index sync in one focused interface.
+            </p>
+          </div>
+
+          <div class="system-strip" aria-label="Service status">
+            <div class="system-cell">
+              <span class="metric-label">API</span>
+              <strong id="apiStatus">Checking</strong>
+            </div>
+            <div class="system-cell">
+              <span class="metric-label">Index</span>
+              <strong id="indexStatus">Ready</strong>
+            </div>
+            <div class="system-cell">
+              <span class="metric-label">Results</span>
+              <strong id="totalCount">0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="workbench" aria-label="Catalog workbench">
+          <aside class="filter-panel" aria-label="Filters">
+            <div class="panel-heading">
+              <h2>Filters</h2>
+              <button class="text-button" id="clearFilters" type="button">Clear</button>
+            </div>
+
+            <form id="searchForm" class="filter-form">
+              <div class="field-group">
+                <label for="query">Search</label>
+                <input id="query" name="query" type="search" autocomplete="off" placeholder="Wireless, laptop, camera">
+              </div>
+
+              <div class="field-grid">
+                <div class="field-group">
+                  <label for="brand">Brand</label>
+                  <input id="brand" name="brand" type="text" autocomplete="off" placeholder="Sony">
+                </div>
+
+                <div class="field-group">
+                  <label for="categorySlug">Category slug</label>
+                  <input id="categorySlug" name="categorySlug" type="text" autocomplete="off" placeholder="electronics">
+                </div>
+              </div>
+
+              <div class="field-grid">
+                <div class="field-group">
+                  <label for="minPrice">Min price</label>
+                  <input id="minPrice" name="minPrice" type="number" inputmode="decimal" min="0" step="0.01">
+                </div>
+
+                <div class="field-group">
+                  <label for="maxPrice">Max price</label>
+                  <input id="maxPrice" name="maxPrice" type="number" inputmode="decimal" min="0" step="0.01">
+                </div>
+              </div>
+
+              <div class="field-grid">
+                <div class="field-group">
+                  <label for="sortBy">Sort</label>
+                  <select id="sortBy" name="sortBy">
+                    <option value="created_desc">Newest</option>
+                    <option value="price_asc">Price low</option>
+                    <option value="price_desc">Price high</option>
+                    <option value="rating_desc">Rating</option>
+                    <option value="popular">Popular</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="size">Page size</label>
+                  <select id="size" name="size">
+                    <option value="12">12</option>
+                    <option value="24">24</option>
+                    <option value="48">48</option>
+                  </select>
+                </div>
+              </div>
+
+              <fieldset class="check-group">
+                <legend>Availability</legend>
+                <label class="check-row">
+                  <input id="inStock" name="inStock" type="checkbox">
+                  <span>In stock only</span>
+                </label>
+                <label class="check-row">
+                  <input id="discounted" name="discounted" type="checkbox">
+                  <span>Discounted only</span>
+                </label>
+              </fieldset>
+
+              <div class="tag-input">
+                <label for="tags">Tags</label>
+                <input id="tags" name="tags" type="text" autocomplete="off" placeholder="audio, wireless">
+                <p>Separate tags with commas.</p>
+              </div>
+
+              <button class="primary-button full-width" type="submit">Search</button>
+            </form>
+
+            <div class="facet-panel" aria-live="polite">
+              <h3>Facets</h3>
+              <div id="facets" class="facet-list">
+                <p class="muted">Facet counts appear after search.</p>
+              </div>
+            </div>
+          </aside>
+
+          <section class="results-panel" aria-label="Search results">
+            <div class="results-toolbar">
+              <div>
+                <p class="section-label">Live search</p>
+                <h2>Products</h2>
+              </div>
+              <div class="toolbar-actions">
+                <button class="ghost-button" id="refreshSearch" type="button">Refresh</button>
+                <button class="ghost-button" id="reindexButton" type="button">Reindex</button>
+              </div>
+            </div>
+
+            <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+            <div id="stateRegion" class="state-region" aria-live="polite"></div>
+            <div id="products" class="product-grid"></div>
+
+            <div class="pager" aria-label="Pagination">
+              <button class="ghost-button" id="prevPage" type="button">Previous</button>
+              <span id="pageLabel">Page 1</span>
+              <button class="ghost-button" id="nextPage" type="button">Next</button>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="createDialog" class="product-dialog" aria-labelledby="createTitle">
+      <form id="createForm" method="dialog" class="dialog-card">
+        <div class="dialog-header">
+          <div>
+            <p class="section-label">PostgreSQL write</p>
+            <h2 id="createTitle">Create product</h2>
+          </div>
+          <button class="icon-button" id="closeCreate" type="button" aria-label="Close dialog">×</button>
+        </div>
+
+        <div id="formError" class="form-error" role="alert" hidden></div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="createSku">SKU <span aria-hidden="true">*</span></label>
+            <input id="createSku" name="sku" required maxlength="100" autocomplete="off">
+          </div>
+          <div class="field-group">
+            <label for="createName">Name <span aria-hidden="true">*</span></label>
+            <input id="createName" name="name" required minlength="2" maxlength="255" autocomplete="off">
+          </div>
+          <div class="field-group">
+            <label for="createBrand">Brand</label>
+            <input id="createBrand" name="brand" maxlength="100" autocomplete="off">
+          </div>
+          <div class="field-group">
+            <label for="createCategory">Category ID <span aria-hidden="true">*</span></label>
+            <input id="createCategory" name="categoryId" required type="number" min="1" inputmode="numeric" value="1">
+          </div>
+          <div class="field-group">
+            <label for="createPrice">Price <span aria-hidden="true">*</span></label>
+            <input id="createPrice" name="price" required type="number" min="0.01" step="0.01" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="createOriginalPrice">Original price</label>
+            <input id="createOriginalPrice" name="originalPrice" type="number" min="0.01" step="0.01" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="createStock">Stock <span aria-hidden="true">*</span></label>
+            <input id="createStock" name="stock" required type="number" min="0" inputmode="numeric" value="0">
+          </div>
+          <div class="field-group">
+            <label for="createTags">Tags</label>
+            <input id="createTags" name="tags" autocomplete="off" placeholder="audio, wireless">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="createDescription">Description</label>
+          <textarea id="createDescription" name="description" rows="4" maxlength="5000"></textarea>
+        </div>
+
+        <div class="dialog-actions">
+          <button class="ghost-button" id="cancelCreate" type="button">Cancel</button>
+          <button class="primary-button" id="submitCreate" type="submit">Create</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./assets/app.js" defer></script>
+  </body>
+</html>

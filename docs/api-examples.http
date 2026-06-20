@@ -1,0 +1,41 @@
+### Health
+GET http://localhost:8083/api/v1/actuator/health
+
+### List categories
+GET http://localhost:8083/api/v1/categories
+
+### Create category
+POST http://localhost:8083/api/v1/categories
+Content-Type: application/json
+
+{
+  "name": "Headphones",
+  "slug": "headphones",
+  "description": "Audio devices",
+  "parentId": 1
+}
+
+### Create product
+POST http://localhost:8083/api/v1/products
+Content-Type: application/json
+
+{
+  "sku": "SONY-WH-1000XM5",
+  "name": "Sony WH-1000XM5",
+  "description": "Wireless noise cancelling headphones",
+  "price": 349.99,
+  "originalPrice": 399.99,
+  "stock": 25,
+  "categoryId": 1,
+  "brand": "Sony",
+  "tags": ["audio", "wireless", "noise-cancelling"]
+}
+
+### Search with facets
+GET http://localhost:8083/api/v1/products/search?query=wireless&brand=Sony&inStock=true&minPrice=100&maxPrice=500&sortBy=price_asc
+
+### Autocomplete
+GET http://localhost:8083/api/v1/products/suggest?q=son
+
+### Reindex
+POST http://localhost:8083/api/v1/products/admin/reindex

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="005-seed-categories" author="codex" context="dev">
+        <insert tableName="categories">
+            <column name="id" valueNumeric="1"/>
+            <column name="name" value="Electronics"/>
+            <column name="slug" value="electronics"/>
+            <column name="description" value="Phones, laptops and smart devices"/>
+            <column name="sort_order" valueNumeric="10"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueDate="2026-01-01T00:00:00"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="id" valueNumeric="2"/>
+            <column name="name" value="Smartphones"/>
+            <column name="slug" value="smartphones"/>
+            <column name="description" value="Mobile phones and accessories"/>
+            <column name="parent_id" valueNumeric="1"/>
+            <column name="sort_order" valueNumeric="11"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueDate="2026-01-01T00:00:00"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="id" valueNumeric="3"/>
+            <column name="name" value="Laptops"/>
+            <column name="slug" value="laptops"/>
+            <column name="description" value="Portable computers"/>
+            <column name="parent_id" valueNumeric="1"/>
+            <column name="sort_order" valueNumeric="12"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueDate="2026-01-01T00:00:00"/>
+        </insert>
+        <sql dbms="postgresql">select setval('categories_id_seq', 3, true);</sql>
+    </changeSet>
+
+    <changeSet id="006-seed-products" author="codex" context="dev">
+        <insert tableName="products">
+            <column name="sku" value="PHONE-PIXEL-9"/>
+            <column name="name" value="Pixel 9 Pro"/>
+            <column name="description" value="Android flagship smartphone with excellent camera and bright display"/>
+            <column name="price" valueNumeric="899.00"/>
+            <column name="original_price" valueNumeric="999.00"/>
+            <column name="stock" valueNumeric="42"/>
+            <column name="status" value="ACTIVE"/>
+            <column name="category_id" valueNumeric="2"/>
+            <column name="brand" value="Google"/>
+            <column name="attributes" value='{"color":"obsidian","memory":"256GB"}'/>
+            <column name="average_rating" valueNumeric="4.70"/>
+            <column name="review_count" valueNumeric="128"/>
+            <column name="sold_count" valueNumeric="950"/>
+            <column name="created_at" valueDate="2026-01-02T00:00:00"/>
+        </insert>
+        <insert tableName="products">
+            <column name="sku" value="LAPTOP-MBA-15"/>
+            <column name="name" value="MacBook Air 15"/>
+            <column name="description" value="Thin and light laptop for productivity, design and development"/>
+            <column name="price" valueNumeric="1299.00"/>
+            <column name="stock" valueNumeric="16"/>
+            <column name="status" value="ACTIVE"/>
+            <column name="category_id" valueNumeric="3"/>
+            <column name="brand" value="Apple"/>
+            <column name="attributes" value='{"memory":"16GB","storage":"512GB"}'/>
+            <column name="average_rating" valueNumeric="4.80"/>
+            <column name="review_count" valueNumeric="84"/>
+            <column name="sold_count" valueNumeric="410"/>
+            <column name="created_at" valueDate="2026-01-03T00:00:00"/>
+        </insert>
+        <insert tableName="product_tags">
+            <column name="product_id" valueNumeric="1"/>
+            <column name="tag" value="android"/>
+        </insert>
+        <insert tableName="product_tags">
+            <column name="product_id" valueNumeric="1"/>
+            <column name="tag" value="camera"/>
+        </insert>
+        <insert tableName="product_tags">
+            <column name="product_id" valueNumeric="2"/>
+            <column name="tag" value="laptop"/>
+        </insert>
+        <insert tableName="product_tags">
+            <column name="product_id" valueNumeric="2"/>
+            <column name="tag" value="developer"/>
+        </insert>
+        <sql dbms="postgresql">select setval('products_id_seq', 2, true);</sql>
+    </changeSet>
+</databaseChangeLog>
